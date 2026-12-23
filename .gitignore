@@ -1,0 +1,9 @@
+node_modules
+data
+demo-data
+demo-data-*
+.env
+.env.local
+.env.*.local
+dist
+local-bundle.cjs

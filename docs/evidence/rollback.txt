@@ -1,0 +1,5 @@
+EdTech API ready
+admin   http://localhost:5173
+public-site   http://localhost:5174
+{"ok":true}Isolated demo boot and learning passed
+Rollback to prior student build passed with persistent progress and admin access

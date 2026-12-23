@@ -1,0 +1,19 @@
+✔ T01, T02, T03, T30, T31: login, setup link, password reset, revocation, audit (2211.950144ms)
+✔ T04, T05, T32: category uniqueness, draft isolation and permissions (181.892051ms)
+✔ T06–T08, T33: publish exactly five, reject invalid submissions, retain live copy (64.842795ms)
+✔ T10, T11, T12, T09: category visibility, duplicate enrolment, stable progress (253.744859ms)
+✔ T13, T34–T36: FAQ scopes and access (201.619278ms)
+✔ T14, T15, T20, T21, T37: staff notes, owner privacy, alerts and resolution (144.496032ms)
+✔ T16, T17, T25, T26: private feedback, recalculated ratings and report counts (175.277975ms)
+✔ T23, T24, T38: profile, protected fields, settings (165.132224ms)
+✔ T19: archive retains read access and prevents new enrolment (60.740064ms)
+✔ File access follows publication and enrolment (201.930253ms)
+✔ T02 and T30: expired sessions and reset links are unusable (203.680183ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4258.001878

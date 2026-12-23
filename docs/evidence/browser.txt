@@ -1,0 +1,9 @@
+admin http://localhost:5173
+public-site http://localhost:5174
+EdTech API ready
+Signed in as owner, duplicate submissions suppressed
+Draft validation and publication passed
+Student progress and ticket creation passed
+Ticket resolution and theme persistence passed
+CSV export and mobile RBAC passed
+All staff routes rendered. No browser exceptions.
