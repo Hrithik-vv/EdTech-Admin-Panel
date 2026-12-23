@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: edtech-admin-panel
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build:api && VITE_BASE=/admin/ VITE_API_URL=/ VITE_PUBLIC_URL=/ npm run build:admin && VITE_API_URL=/ npm run build:public
+    startCommand: node api/server.js
+    healthCheckPath: /api/health
+    # For persistent SQLite storage across deploys on a paid Render plan,
+    # upgrade plan to "starter", uncomment the disk block below, and set DATA_DIR=/var/data.
+    # disk:
+    #   name: edtech-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO
+        value: "false"
+      - key: SERVE_APPS
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: ./data
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false

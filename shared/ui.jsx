@@ -618,7 +618,9 @@ export function App({ staff, Page }) {
   );
   const [path, keyId, arg] = hash.slice(1).split("/");
   const app = staff ? "admin" : "public",
-    url = (import.meta.env.VITE_API_URL || "http://localhost:5000") + "/api/";
+    apiBase = import.meta.env.VITE_API_URL,
+    url =
+      (apiBase === "/" ? "" : apiBase || "http://localhost:5000") + "/api/";
   const file = (id) =>
     url + "file?app=" + app + "&id=" + encodeURIComponent(id);
   const timer = useRef(),

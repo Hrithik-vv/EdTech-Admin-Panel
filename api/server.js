@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import mail from "nodemailer";
 import { appendFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   db,
   id,
@@ -28,9 +29,15 @@ import {
 } from "../shared/rules.js";
 const app = express(),
   env = process.env;
+const serveApps = env.SERVE_APPS === "true";
+const extOrigin = env.RENDER_EXTERNAL_URL?.replace(/\/$/, "");
 const origins = [
-  env.ADMIN_URL || "http://localhost:5173",
-  env.PUBLIC_URL || "http://localhost:5174",
+  (env.ADMIN_URL || (serveApps && extOrigin) || "http://localhost:5173").replace(/\/$/, ""),
+  (env.PUBLIC_URL || (serveApps && extOrigin) || "http://localhost:5174").replace(/\/$/, ""),
+];
+const appUrls = [
+  serveApps && !env.ADMIN_URL && extOrigin ? extOrigin + "/admin" : origins[0],
+  origins[1],
 ];
 const postbox = env.SMTP_URL ? mail.createTransport(env.SMTP_URL) : null;
 if (!demo && (!postbox || !env.MAIL_FROM))
@@ -73,8 +80,27 @@ const safe = ({ id, name, role, email, blocked, photo }) => ({
   photo,
 });
 const throttle = new Map();
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use((req, res, next) => {
+if (serveApps) app.set("trust proxy", 1);
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: serveApps
+      ? {
+          directives: {
+            defaultSrc: ["'self'"],
+            imgSrc: ["'self'", "data:", "https:", "http:"],
+            mediaSrc: ["'self'", "data:", "https:", "http:"],
+            frameSrc: ["'self'", "https:", "http:"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            scriptSrc: ["'self'"],
+            connectSrc: ["'self'"],
+            fontSrc: ["'self'", "data:"],
+          },
+        }
+      : undefined,
+  }),
+);
+app.use("/api", (req, res, next) => {
   const o = req.headers.origin;
   if (o && !origins.includes(o)) return res.sendStatus(403);
   res.set({
@@ -142,7 +168,7 @@ app.all("/api/:action", async (req, res) => {
   };
   const issue = (u) => {
     const raw = token(),
-      url = origins[u.role === "Student" ? 1 : 0] + "/#reset/" + raw;
+      url = appUrls[u.role === "Student" ? 1 : 0] + "/#reset/" + raw;
     d.links = d.links.filter((l) => l.user !== u.id);
     d.links.push({ user: u.id, key: digest(raw), until: Date.now() + 1800000 });
     if (postbox)
@@ -767,6 +793,10 @@ app.all("/api/:action", async (req, res) => {
   }
   finish();
 });
+if (serveApps) {
+  app.use("/admin", express.static(resolve("admin/dist")));
+  app.use(express.static(resolve("public-site/dist")));
+}
 app.use((err, req, res, next) => {
   if (!err.status) console.error(err);
   res
