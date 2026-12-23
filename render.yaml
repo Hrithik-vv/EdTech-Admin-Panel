@@ -15,21 +15,17 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # Demo/portfolio preview mode: seeds synthetic accounts (password: Studio!2026)
+      # and sample courses without requiring SMTP. Do NOT use real user data in demo mode.
+      # For real production use, set NODE_ENV=production, DEMO=false, and add
+      # ADMIN_EMAIL, ADMIN_PASSWORD (12+ chars), SMTP_URL, and MAIL_FROM.
       - key: NODE_ENV
-        value: production
+        value: development
       - key: DEMO
-        value: "false"
+        value: "true"
       - key: SERVE_APPS
         value: "true"
       - key: HOST
         value: 0.0.0.0
       - key: DATA_DIR
         value: ./data
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: SMTP_URL
-        sync: false
-      - key: MAIL_FROM
-        sync: false
